@@ -231,12 +231,12 @@ function drive(c,dt){const gr=CG[c.K.k],green=gr.on,gT=gr.t;if(c.pit)return pitD
  const cor=Math.abs(KL[(c.i+Math.ceil(c.sp*1.2/ds))%NS])>.0025||PR[K.k][(c.i+Math.ceil(c.sp*3/ds))%NS]*c.skill<c.sp*.9;if(cor)c.pass=0;
  if(bk){const o=bk.o,gap=bk.g-5;cap=!green?o.sp+(gap-4-.3*c.sp)*.8:cor?o.sp+(gap-5-.6*c.sp)*.7:(gap<8?o.sp-.5:99);if(green&&rt-gT>6&&!c.pass&&!cor&&bk.g<32&&c.sp>o.sp+.8)c.pass=o.d>0?-1:1;if(c.pass){lane=Math.max(-e,Math.min(e,o.d+c.pass*3.4));c.pl=lane;c.pt=1;if(gap>(cor?7:3))cap=99}}
  else if(c.pass){lane=c.pl;if(cars.some(o=>o!==c&&Math.abs(((o.s-c.s+L*1.5)%L)-L/2)<9&&Math.abs(o.d-c.off)<3.5))c.pt=1;else if((c.pt-=dt)<0)c.pass=0}
- let push=0;{let yl=99;const EL=HW-1.7;for(const o of cars){if(o===c||o.pit==2)continue;const sg=((o.s-c.s+L*1.5)%L)-L/2;if(Math.abs(sg)<6.5){const dd=o.d-c.d,sep=Math.abs(dd);if(sep<3.5){push+=(dd>0?-1:1)*(3.5-sep);yl=Math.min(yl,o.sp)}}}
- if(push){const t=Math.max(-EL,Math.min(EL,c.off+Math.max(-1.8,Math.min(1.8,push))));if((cor||yl<c.sp-8)&&Math.abs(t-c.off)<Math.abs(push)*.4)cap=Math.min(cap,yl-1.5);lane=t}
+ let push=0;{let yl=99;const EL=HW-1.7;for(const o of cars){if(o===c||o.pit==2)continue;const sg=((o.s-c.s+L*1.5)%L)-L/2;if(Math.abs(sg)<6.5){const dd=o.d-c.d,sep=Math.abs(dd);if(sep<3.5){push+=(dd>0?-1:1)*(3.5-sep);if(sg>1.5&&sg<7)yl=Math.min(yl,o.sp)}}}
+ if(push){const t=Math.max(-EL,Math.min(EL,c.off+Math.max(-1.8,Math.min(1.8,push))));if(yl<c.sp-2&&Math.abs(t-c.off)<Math.abs(push)*.4)cap=Math.min(cap,yl-1.0);lane=t}
  lane=Math.max(-EL,Math.min(EL,lane))}
  const base=rf*RL[c.i],rate=push?3:c.pass?4:1.8,tdv=lane-base;c.dv+=Math.max(-rate*dt,Math.min(rate*dt,tdv-c.dv));c.off=Math.max(-HW+1.7,Math.min(HW-1.7,base+c.dv));
  const aiLook=Math.min(18,Math.max(4,Math.round((10+vf*.35)/ds))),aiFuture=(c.i+aiLook)%NS;steerTo(c,c.off,c.off+(RL[aiFuture]-RL[c.i])*rf,Math.max(12,10+vf*.35));
- let vt=Math.min(Math.min(PR[K.k][(c.i+2)%NS],PR[K.k][(c.i+1+Math.ceil(vf*.2/ds))%NS])*c.skill*(c.fin?.6:1)*(1-.1*c.tw)*(1-.15*c.dmg),cap,green?99:30);if(Math.abs(c.d)>HW+KB)vt=Math.min(vt,35);
+ const aiPreview1=Math.max(2,Math.ceil(vf*.55/ds)),aiPreview2=Math.max(3,Math.ceil(vf*.9/ds));let vt=Math.min(PR[K.k][(c.i+aiPreview1)%NS],PR[K.k][(c.i+aiPreview2)%NS])*(.96+.04*c.skill)*(c.fin?.6:1)*(1-.1*c.tw)*(1-.15*c.dmg);vt=Math.min(vt,cap,green?99:30);if(Math.abs(c.d)>HW+KB)vt=Math.min(vt,35);
  c.thr=Math.max(0,Math.min(1,(vt-vf)/3.6));c.brk=Math.max(0,Math.min(1,(vf-vt)/1.9));
  const dm=vf*vf*Math.abs(KL[(c.i+2)%NS])/(G*(K.g0+dfq(K,vf))*(1-.3*c.tw*c.tw));if(dm>.55)c.thr=Math.min(c.thr,Math.max(0,(1-dm/.88)/(.3*(1.05-vf/K.vmax))));c.thr=Math.min(c.thr,(c.thp||0)+(green?3.5:20)*dt);c.thp=c.thr}
 function pitDrive(c,dt){if(c.pit==2){c.thr=0;c.brk=1;c.steer=0;return}
